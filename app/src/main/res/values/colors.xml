@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- black و white موجودان في قالب Android Studio: نبقيهما -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- لون الرقم عند تجاوز المجموع للميزانية -->
+    <color name="over_budget">#D32F2F</color>
 </resources>

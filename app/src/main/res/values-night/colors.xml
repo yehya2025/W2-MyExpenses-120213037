@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- أحمر أفتح ليبقى واضحاً على الخلفية الداكنة -->
+    <color name="over_budget">#FF6B6B</color>
+</resources>

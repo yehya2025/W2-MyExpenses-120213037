@@ -19,12 +19,22 @@ import java.util.Objects;
 
 /**
  * يعرض قائمة التصنيفات: الاسم + "المجموع / الميزانية"، والرقم بالأحمر عند التجاوز.
- * الضغط والضغط المطول يُضافان في المرحلة 3.
+ * ListAdapter + DiffUtil: عند وصول قائمة جديدة من LiveData يحدّث فقط الصفوف التي تغيّرت.
  */
 public class CategoryAdapter extends ListAdapter<CategoryTotal, CategoryAdapter.CategoryViewHolder> {
 
-    public CategoryAdapter() {
+    /** تنفّذه MainActivity لتعرف متى ضُغط على تصنيف (فتح مصاريفه) أو ضُغط مطولاً (حذفه). */
+    public interface OnCategoryClickListener {
+        void onCategoryClick(CategoryTotal category);
+
+        void onCategoryLongClick(CategoryTotal category);
+    }
+
+    private final OnCategoryClickListener listener;
+
+    public CategoryAdapter(OnCategoryClickListener listener) {
         super(DIFF_CALLBACK);
+        this.listener = listener;
     }
 
     @NonNull
@@ -37,7 +47,14 @@ public class CategoryAdapter extends ListAdapter<CategoryTotal, CategoryAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull CategoryViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        CategoryTotal category = getItem(position);
+        holder.bind(category);
+
+        holder.itemView.setOnClickListener(v -> listener.onCategoryClick(category));
+        holder.itemView.setOnLongClickListener(v -> {
+            listener.onCategoryLongClick(category);
+            return true; // true = استهلكنا الضغط المطول، فلا يُعامل كضغطة عادية أيضاً
+        });
     }
 
     static class CategoryViewHolder extends RecyclerView.ViewHolder {
@@ -77,13 +94,13 @@ public class CategoryAdapter extends ListAdapter<CategoryTotal, CategoryAdapter.
                 @Override
                 public boolean areItemsTheSame(@NonNull CategoryTotal oldItem,
                                                @NonNull CategoryTotal newItem) {
-                    return oldItem.id == newItem.id;
+                    return oldItem.id == newItem.id; // نفس التصنيف؟
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull CategoryTotal oldItem,
                                                   @NonNull CategoryTotal newItem) {
-                    return Objects.equals(oldItem.name, newItem.name)
+                    return Objects.equals(oldItem.name, newItem.name)  // نفس المحتوى المعروض؟
                             && Double.compare(oldItem.budget, newItem.budget) == 0
                             && Double.compare(oldItem.total, newItem.total) == 0;
                 }

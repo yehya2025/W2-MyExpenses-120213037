@@ -1,10 +1,12 @@
 package com.example.myexpenses;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -14,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myexpenses.data.Category;
 import com.example.myexpenses.data.CategoryDao;
+import com.example.myexpenses.data.CategoryTotal;
 import com.example.myexpenses.data.ExpenseDao;
 import com.example.myexpenses.data.ExpenseDatabase;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -21,11 +24,11 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 /**
- * شاشة التصنيفات: إضافة تصنيف، عرض المجموع / الميزانية، اللون الأحمر عند التجاوز،
- * ومجموع كل المصاريف في شريط العنوان (+1).
- * الضغط والضغط المطول يُضافان في المرحلة 3 مع شاشة المصاريف.
+ * شاشة التصنيفات: إضافة تصنيف، عرض المجموع / الميزانية لكل تصنيف،
+ * فتح مصاريف التصنيف بالضغط، وحذفه بالضغط المطول بعد التأكيد.
+ * شريط العنوان يعرض مجموع كل المصاريف (الميزة الإضافية +1).
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements CategoryAdapter.OnCategoryClickListener {
 
     private TextInputLayout nameLayout;
     private TextInputLayout budgetLayout;
@@ -58,14 +61,15 @@ public class MainActivity extends AppCompatActivity {
         categoryDao = database.categoryDao();
         expenseDao = database.expenseDao();
 
-        categoryAdapter = new CategoryAdapter();
+        categoryAdapter = new CategoryAdapter(this);
         RecyclerView recyclerView = findViewById(R.id.recycler_categories);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(categoryAdapter);
 
         findViewById(R.id.button_add_category).setOnClickListener(v -> addCategory());
 
-        // التحديث التلقائي: كلما تغيّر جدول categories أو expenses يعيد Room الاستعلام ويصل الناتج هنا
+        // التحديث التلقائي: كلما تغيّر جدول categories أو expenses يعيد Room الاستعلام
+        // ويصل الناتج هنا. وعند الرجوع من شاشة المصاريف تصل آخر قيمة فوراً بدون إعادة تحميل.
         categoryDao.getCategoriesWithTotal().observe(this, categories -> {
             categoryAdapter.submitList(categories);
             emptyText.setVisibility(categories.isEmpty() ? View.VISIBLE : View.GONE);
@@ -98,9 +102,32 @@ public class MainActivity extends AppCompatActivity {
         // الكتابة في خيط الخلفية (IO)، وليس على الـ Main Thread
         ExpenseDatabase.databaseWriteExecutor.execute(() -> categoryDao.insert(category));
 
+        // لا نحدّث القائمة يدوياً: LiveData ستصلها البيانات الجديدة تلقائياً
         nameInput.setText("");
         budgetInput.setText("");
         nameInput.requestFocus();
+    }
+
+    /** الضغط على تصنيف: نفتح شاشة مصاريفه ونرسل رقمه واسمه عبر Intent. */
+    @Override
+    public void onCategoryClick(CategoryTotal category) {
+        Intent intent = new Intent(this, ExpensesActivity.class);
+        intent.putExtra(ExpensesActivity.EXTRA_CATEGORY_ID, category.id);
+        intent.putExtra(ExpensesActivity.EXTRA_CATEGORY_NAME, category.name);
+        startActivity(intent);
+    }
+
+    /** الضغط المطول: نافذة تأكيد توضّح أن مصاريف التصنيف ستُحذف أيضاً (CASCADE). */
+    @Override
+    public void onCategoryLongClick(CategoryTotal category) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_delete_category_title)
+                .setMessage(getString(R.string.dialog_delete_category_message, category.name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (dialog, which) ->
+                        ExpenseDatabase.databaseWriteExecutor.execute(() ->
+                                categoryDao.deleteById(category.id)))
+                .show();
     }
 
     private static String textOf(TextInputEditText input) {

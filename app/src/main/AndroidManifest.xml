@@ -18,6 +18,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- شاشة المصاريف: تُفتح من داخل التطبيق فقط -->
+        <activity
+            android:name=".ExpensesActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

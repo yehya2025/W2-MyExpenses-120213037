@@ -77,6 +77,15 @@
             android:layout_marginEnd="16dp"
             android:text="@string/action_add_category" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/hint_categories_usage"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
+
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"

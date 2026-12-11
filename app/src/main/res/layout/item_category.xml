@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- صف تصنيف واحد: الاسم يميناً، و"المجموع / الميزانية" على الطرف الآخر -->
+<!-- صف تصنيف واحد: الاسم، و"المجموع / الميزانية" على الطرف الآخر -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -22,27 +22,15 @@
             android:layout_weight="1"
             android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-        <LinearLayout
+        <!-- المجموع / الميزانية، مثلاً 100 / 85
+             textDirection=ltr: حتى يبقى الترتيب "100 / 85" كما هو حتى في واجهة عربية -->
+        <TextView
+            android:id="@+id/text_category_amounts"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <!-- textDirection=ltr: حتى يظهر "100 / 85" بنفس الترتيب حتى في واجهة عربية -->
-            <TextView
-                android:id="@+id/text_category_amounts"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textDirection="ltr"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_total_budget"
-                android:textAppearance="?attr/textAppearanceBodySmall" />
-        </LinearLayout>
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textDirection="ltr"
+            android:textStyle="bold" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

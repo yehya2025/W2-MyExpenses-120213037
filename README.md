@@ -15,7 +15,7 @@
 
 ### 1) شاشة التصنيفات — وفيها تصنيف متجاوز لميزانيته (الرقم بالأحمر)
 
-<img src="screenshots/01-categories-over-budget.png" alt="شاشة التصنيفات" width="320">
+<img src="screenshots/01-categories-over-budget.jpeg" alt="شاشة التصنيفات" width="320">
 
 ### 2) جدول `expenses` من Database Inspector
 
